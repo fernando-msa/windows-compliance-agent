@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Next.js Compliance Backend API
+  backend:
+    image: node:18-alpine
+    container_name: compliance-backend
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    ports:
+      - "3000:3000"
+    command: sh -c "npm install && npm run dev"
+    environment:
+      - PORT=3000
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - API_JWT_SECRET=${API_JWT_SECRET}
+      - GLPI_URL=${GLPI_URL}
+      - GLPI_APP_TOKEN=${GLPI_APP_TOKEN}
+      - GLPI_USER_TOKEN=${GLPI_USER_TOKEN}
+    restart: unless-stopped
+
+  # Next.js Compliance Frontend Dashboard
+  frontend:
+    image: node:18-alpine
+    container_name: compliance-frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "3001:3001"
+    command: sh -c "npm install && npm run dev -- -p 3001"
+    environment:
+      - PORT=3001
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - API_JWT_SECRET=${API_JWT_SECRET}
+    depends_on:
+      - backend
+    restart: unless-stopped
